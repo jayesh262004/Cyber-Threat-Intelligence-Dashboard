@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CTI Dashboard | SOC Threat Intelligence</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">
+      <h1>CTI Dashboard</h1>
+      <span class="subtitle">SOC Threat Intelligence &amp; IOC Enrichment</span>
+    </div>
+    <div class="status-pill">API Connected</div>
+  </header>
+
+  <main class="container">
+    <!-- IOC Lookup Search Bar -->
+    <section class="card search-section">
+      <h2>IOC Lookup (IP Address or Domain)</h2>
+      <form id="lookup-form" class="search-form">
+        <input
+          type="text"
+          id="ioc-input"
+          placeholder="Enter Public IP (e.g., 8.8.8.8) or Domain (e.g., google.com)"
+          required
+        />
+        <label class="checkbox-label">
+          <input type="checkbox" id="force-refresh" />
+          Force Fresh Scan
+        </label>
+        <button type="submit" id="scan-btn">Analyze IOC</button>
+      </form>
+      <div id="status-msg" class="status-msg hidden"></div>
+    </section>
+
+    <!-- Latest Lookup Result Card -->
+    <section id="result-section" class="card hidden">
+      <div class="result-header">
+        <div>
+          <h2 id="res-ioc"></h2>
+          <span id="res-meta" class="meta-text"></span>
+        </div>
+        <div class="score-box">
+          <span id="res-badge" class="badge"></span>
+          <span id="res-score" class="score-text"></span>
+        </div>
+
+    <!-- Analyst Tagging Bar -->
+    <div class="tag-section">
+          <div id="res-tags" class="tags-list"></div>
+          <form id="tag-form" class="tag-form">
+            <input type="text" id="tag-input" placeholder="Add tag (e.g., phishing, malware, false-positive)" required />
+            <button type="submit" class="secondary-btn">Add Tag</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="sources-grid">
+        <div class="source-card">
+          <h3>VirusTotal</h3>
+          <div id="vt-details"></div>
+        </div>
+        <div class="source-card">
+          <h3>AbuseIPDB</h3>
+          <div id="abuse-details"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Threat Visualizations (Chart.js) -->
+    <section class="charts-grid">
+      <div class="card chart-card">
+        <h2>Threat Level Distribution</h2>
+        <div class="chart-wrapper">
+          <canvas id="threatLevelChart"></canvas>
+        </div>
+      </div>
+      <div class="card chart-card">
+        <h2>IOC Scan Activity Over Time</h2>
+        <div class="chart-wrapper">
+          <canvas id="threatTrendChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent IOCs Table -->
+    <div class="section-header">
+     <h2>Recent Scanned IOCs</h2>
+     <div class="action-buttons">
+       <a href="/api/export/csv" class="secondary-btn link-btn">Export CSV</a>
+       <a href="/api/export/json" class="secondary-btn link-btn">Export JSON</a>
+       <button id="refresh-table-btn" class="secondary-btn">Refresh</button>
+     </div>
+   </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>IOC</th>
+              <th>Type</th>
+              <th>Threat Level</th>
+              <th>Score</th>
+              <th>Last Checked (UTC)</th>
+            </tr>
+            <tr>
+              <th>IOC</th>
+              <th>Type</th>
+              <th>Threat Level</th>
+              <th>Score</th>
+              <th>Tags</th>
+              <th>Last Checked (UTC)</th>
+         </tr>
+          </thead>
+          <tbody id="ioc-table-body">
+            <tr><td colspan="5" class="empty-row">Loading IOCs...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Live Open Threat Feed (abuse.ch Feodo Tracker) -->
+    <section class="card">
+      <div class="section-header">
+        <h2>Live Open Threat Feed (Botnet C2 IPs)</h2>
+        <button id="refresh-feed-btn" class="secondary-btn">Pull Live Feed</button>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Malicious IP</th>
+              <th>Malware Family</th>
+              <th>Port</th>
+              <th>Country</th>
+              <th>Last Online</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="feed-table-body">
+            <tr><td colspan="6" class="empty-row">Loading live threat feed...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
